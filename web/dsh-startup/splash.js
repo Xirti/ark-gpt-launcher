@@ -421,7 +421,7 @@
 
   /* Host 侧的首屏兜底脚本已经判定"这次不播"（未启用 / 本会话已播 / 今日已播）：
      这里不再建 DOM，但仍然暴露 API，方便设置页按需重播。 */
-  if (window.__DSH_STARTUP_SKIP__ === true) {
+  if (C.enabled === false || window.__DSH_STARTUP_SKIP__ === true) {
     window.__DSH_STARTUP_API__ = {
       replay: injectSelf,
       skip: function () {},
@@ -1368,6 +1368,8 @@
         resolve()
       }
       function onKey(e) {
+        // Native button activation belongs to the focused window control.
+        if (e.defaultPrevented || (e.target.closest && e.target.closest('#window-controls'))) return
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); if (!e.repeat) fin() }
       }
       function onClick(e) { e.preventDefault(); fin() }
@@ -2386,6 +2388,13 @@
     setAccount: setAccount,
     get accountStatus() { return accountInfo ? accountInfo.status : 'loading' },
     config: C
+  }
+
+  // A replay creates new UI nodes while the bridge retains the single read.
+  if (window.__CODEX_WAIT_ACCOUNT__) {
+    window.__CODEX_WAIT_ACCOUNT__().then(function (info) {
+      if (info && !stale() && !finished) setAccount(info)
+    })
   }
 
   /* 锁滚动，动画期间不露出下面的应用 */

@@ -6,6 +6,13 @@
 
 ![启动器图标](web/dsh-startup/asset/launcher.ico)
 
+## v1.1.4
+
+- 重复启动可唤回已有窗口。启动期间跟随 Codex，手动移动后保留放置位置。最小化后恢复原来的跟随策略。
+- 在窗口控制按钮上按 Enter 或空格，只执行该按钮的操作。动画内部重播沿用本次脱敏账户信息。
+- 激活应用和等待输入框共用确认后的超时预算。窗口变化会使过期的就绪结果失效，淡出时不会把焦点转交给未经验证的新窗口。
+- 识别到原生登录页时让出窗口。启动器不替用户登录、刷新令牌或修改真实权限。
+
 ## 下载与使用
 
 从 [Releases](https://github.com/Xirti/ark-gpt-launcher/releases/latest) 下载 Windows x64 压缩包，解压后双击 `CodexLauncher.exe`。
@@ -16,7 +23,7 @@
 - .NET Framework 4.8
 - Microsoft Edge WebView2 Runtime
 
-想单独看看动画，可以运行 `预览.cmd`。
+想单独看看动画，可以运行 `预览.cmd`。预览不会启动 Codex 桌面，仍会只读查询一次本机 CLI 账户。
 
 启动器支持顶部拖动、贴顶最大化，以及最小化、最大化和关闭。动画结束后会自动退出；中途关闭启动器，Codex 会继续运行。
 
@@ -71,6 +78,8 @@
 | `accountWaitSeconds`：账户查询超时 | 20 秒 | 5–120 秒 |
 | `fadeMilliseconds`：退场淡出时长 | 1200 毫秒 | 300–3000 毫秒 |
 
+若要关闭开场动画，将 `web/config.js` 设置为 `window.__DSH_STARTUP__ = { enabled: false };`。正式入口仍会等待桌面就绪，预览直接结束。恢复动画时改回 `window.__DSH_STARTUP__ = {};`。
+
 修改配置后重新打开启动器即可。替换欢迎语音时请使用 MP3 文件，动画会等待语音播放结束。更换程序图标后需要重新构建。
 
 ## 从源码构建
@@ -86,10 +95,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\src\构建.ps1
 生成便携发布包：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\src\发布打包.ps1 -Version 1.1.3
+powershell -NoProfile -ExecutionPolicy Bypass -File .\src\发布打包.ps1 -Version 1.1.4
 ```
 
-打包结果位于 `dist/`，包含运行文件和 SHA256 校验文件。
+打包直接编译到临时目录，保留当前启动入口。输出位于 `dist/`，校验清单覆盖目录内所有符合命名规则的版本包。已有同版本包时脚本会停止。
 
 遇到启动问题时，可以运行：
 
@@ -97,7 +106,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\src\发布打包.ps1 -Vers
 .\CodexLauncher.exe --check
 ```
 
-检查结果会保存到 `check-result.txt`。
+自检会读取配置，检查随包文件是否存在且非空、WebView2 运行时和 Windows 中的应用注册。检查结果保存到 `check-result.txt`，失败返回非零退出码。自检不会启动 Codex 或读取账户。
 
 ## 升级、回退与卸载
 

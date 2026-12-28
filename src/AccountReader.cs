@@ -177,9 +177,13 @@ internal sealed class CodexAccountReader : IAccountReader
         if (emailValue != null)
         {
             string email = (string)emailValue;
-            int at = email.LastIndexOf('@');
-            if (at <= 0 || at == email.Length - 1 || email.Length > 254) throw new InvalidDataException("Invalid email format");
-            masked = email.Substring(0, Math.Min(2, at)) + "***" + email.Substring(at);
+            int at = email.IndexOf('@');
+            if (email.Length <= 254 && at > 0 && at == email.LastIndexOf('@') && at < email.Length - 1 &&
+                !email.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)) &&
+                Uri.CheckHostName(email.Substring(at + 1)) == UriHostNameType.Dns)
+            {
+                masked = email.Substring(0, Math.Min(2, at)) + "***" + email.Substring(at);
+            }
         }
         string plan = (string)planValue;
         return new AccountInfo {

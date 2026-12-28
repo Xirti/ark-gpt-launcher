@@ -42,8 +42,7 @@
       return;
     }
     if (event.data.type === 'account-info') {
-      window.__DSH_STARTUP_API__.setAccount(event.data);
-      resolveAccount();
+      resolveAccount(event.data);
     }
   });
   function reportAnimationError() { window.chrome.webview.postMessage('animation-error'); }
@@ -59,6 +58,10 @@
       });
     });
     window.chrome.webview.postMessage('animation-started');
+    if (window.__DSH_STARTUP__ && window.__DSH_STARTUP__.enabled === false) {
+      window.chrome.webview.postMessage('animation-disabled');
+      return;
+    }
     window.__CODEX_READ_ACCOUNT__();
   });
 })();
